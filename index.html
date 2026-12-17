@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>predio · Parámetros y cabida del predio</title>
+<meta name="claude:search" content="Calculadora de parámetros urbanísticos y edificatorios y de cabida residencial de un lote según la normativa peruana, organizada como una memoria de cálculo. Se ingresan área del terreno, área libre, altura, coeficiente, densidad, áreas de departamento, circulación y mezcla de tipologías; la página calcula huella, área edificable, número de departamentos y habitantes, densidad alcanzada y coeficiente utilizado, y contrasta un proyecto o edificación existente con semáforo e índice de consolidación.">
+<link rel="stylesheet" href="css/estilos.css?v=1.0">
+</head>
+<body>
+<header class="top"><div class="wrap brand"><i>▥</i>predio. <span class="tag">v1.0</span></div></header>
+<div class="wrap">
+<h1>Parámetros y cabida <em>del predio</em></h1>
+<p class="lead">Memoria de cálculo: celdas azules = datos; panel derecho = resultados; resaltado = valores clave. Deja en blanco lo que la norma no establece.</p>
+<div class="tools"><button type="button" class="ghost" id="bEj">Cargar ejemplo</button><button type="button" class="ghost" id="bClr">Limpiar</button><button type="button" id="bPdf">Ficha PDF</button><button type="button" class="ghost" id="bCopy">Copiar ficha</button><span id="copyMsg" class="sub" style="align-self:center;margin:0"></span></div>
+
+<form id="f" autocomplete="off" onsubmit="return false">
+<section class="blk"><h2>Datos del predio y zonificación</h2><div class="two"><div class="lft">
+<div class="row"><span>Uso del proyecto</span><select id="uso"><option value="res">Residencial</option><option value="com">Comercial</option><option value="mix">Mixto</option></select><em></em></div>
+<div class="row"><span>Zonificación</span><input id="zona" type="text"><em></em></div>
+<div class="row"><span>Norma de referencia</span><input id="ordenanza" type="text"><em></em></div>
+<div class="row"><span>Área de terreno</span><input id="area" type="number" min="0" step="0.01"><em>m²</em></div>
+<div class="row"><span>Frente</span><input id="frente" type="number" min="0" step="0.01"><em>ml</em></div>
+<div class="row"><span>Fondo</span><input id="fondo" type="number" min="0" step="0.01"><em>ml</em></div>
+<div class="row"><span>Lote mínimo normativo</span><input id="loteMin" type="number" min="0" step="0.01"><em>m²</em></div>
+<div class="row"><span>Frente mínimo normativo</span><input id="frenteMin" type="number" min="0" step="0.01"><em>ml</em></div>
+</div><div class="rgt"><div class="res" id="rA"></div></div></div></section>
+
+<section class="blk"><h2>Parámetros urbanísticos y edificatorios</h2><div class="two"><div class="lft">
+<div class="row"><span>Área libre mínima</span><input id="libre" type="number" min="0" max="100" step="0.1"><em>%</em></div>
+<div class="row"><span>Altura máxima normativa</span><input id="pisos" type="number" min="0" step="1"><em>pisos</em></div>
+<div class="row"><span>Altura por piso normativa</span><input id="entrepiso" type="number" min="2.55" step="0.01"><em>ml</em></div>
+<div class="row"><span>Retiro frontal</span><input id="retiro" type="number" min="0" step="0.01"><em>ml</em></div>
+<div class="row"><span>Coeficiente de edificación (si la norma lo fija)</span><input id="ce" type="number" min="0" step="0.01"><em></em></div>
+<div class="row"><span>Densidad neta máxima (si la norma la fija)</span><input id="dmax" type="number" min="0" step="1"><em>hab/ha</em></div>
+<div class="resOnly"><label class="chk"><input id="useAzo" type="checkbox"> Considerar azotea como parte del edificable</label>
+<div id="boxAzo" hidden><div class="row"><span>Área techada de azotea</span><input id="azoPct" type="number" min="0" max="100" step="1"><em>% huella</em></div></div>
+<label class="chk"><input id="useDesn" type="checkbox"> Considerar desnivel (semisótano o piso elevado)</label>
+<div id="boxDesn" hidden><div class="row"><span>Desnivel</span><input id="desnivel" type="number" min="0" step="0.01"><em>ml</em></div></div></div>
+<label class="chk"><input id="useF" type="checkbox"> La altura también se rige por fórmula: factor × (a + r)</label>
+<div id="boxF" hidden>
+<div class="row"><span>Factor según la norma</span><select id="factor"><option value="1">1.0</option><option value="1.2">1.2</option><option value="1.5" selected>1.5</option><option value="1.7">1.7</option></select><em></em></div>
+<div class="row"><span>Ancho de vía, a</span><input id="anchoVia" type="number" min="0" step="0.01"><em>ml</em></div>
+<div class="row"><span>Retiros, r</span><input id="retiroAlt" type="number" min="0" step="0.01"><em>ml</em></div>
+<p class="sub">Factores usados, por ejemplo, en los PDU Lima Norte, Lima Este y Lima Balnearios del Sur. Si también hay altura en pisos, rige la más restrictiva.</p>
+</div>
+<label class="chk"><input id="useB" type="checkbox"> Aplicar bonificaciones (VIS, edificación sostenible, frente a parque)</label>
+<div id="boxB" hidden>
+<div class="row"><span>Pisos adicionales</span><input id="bonoPisos" type="number" min="0" step="1"><em>pisos</em></div>
+<div class="row"><span>Incremento del coeficiente</span><input id="bonoCE" type="number" min="0" step="1"><em>%</em></div>
+<div class="row"><span>Sustento</span><input id="bonoTxt" type="text"><em></em></div>
+</div>
+</div><div class="rgt"><div class="res" id="rB"></div></div></div></section>
+
+
+
+<section class="blk" id="secCom" hidden><h2>Uso comercial</h2><div class="two"><div class="lft">
+<div class="row"><span>Área libre en pisos comerciales</span><input id="libreCom" type="number" min="0" max="100" step="0.1"><em>%</em></div>
+<div class="row"><span>Altura de piso comercial</span><input id="hCom" type="number" min="3" step="0.01"><em>ml</em></div>
+<div class="row" id="wPc"><span>Pisos comerciales</span><input id="pisosCom" type="number" min="0" step="1"><em>pisos</em></div>
+<div class="row"><span>Área de circulación en comercio</span><input id="circCom" type="number" min="0" max="100" step="0.1"><em>%</em></div>
+</div><div class="rgt"><div class="res" id="rCom"></div></div></div></section>
+
+<section class="blk" id="secCab"><h2>Cabida: escenario residencial</h2><div class="two"><div class="lft">
+<table class="mat"><thead><tr><th></th><th>1D</th><th>2D</th><th>3D</th></tr></thead><tbody>
+<tr><td>Método de cabida</td><td colspan="3"><select id="metodo"><option value="area">Por área comercializable (principal)</option><option value="dens">Por densidad máxima (alternativa)</option></select></td></tr>
+<tr><td>Mix (%)</td><td><input id="m1" type="number" min="0" max="100" step="1"></td><td><input id="m2" type="number" min="0" max="100" step="1"></td><td><input id="m3" type="number" min="0" max="100" step="1"></td></tr>
+<tr><td>Dptos (en blanco = automático)</td><td><input id="n1" type="number" min="0" step="1"></td><td><input id="n2" type="number" min="0" step="1"></td><td><input id="n3" type="number" min="0" step="1"></td></tr>
+<tr><td>Dptos teórico (sin redondeo)</td><td class="c" id="d1"></td><td class="c" id="d2"></td><td class="c" id="d3"></td></tr>
+<tr><td>Habitantes</td><td class="c" id="h1"></td><td class="c" id="h2"></td><td class="c" id="h3"></td></tr>
+<tr><td>m² comercializables</td><td class="c" id="q1"></td><td class="c" id="q2"></td><td class="c" id="q3"></td></tr>
+</tbody></table>
+<p class="sub">Automático: reparte el área comercializable según el mix y completa el sobrante con los departamentos que aún caben, priorizando los de mayor área.</p>
+</div><div class="rgt"><div class="res" id="rD"></div></div></div></section>
+
+<section class="blk"><h2>Estacionamientos requeridos</h2><div class="two"><div class="lft">
+<p class="sub" style="margin-top:0">Ratios referenciales: ajústalos según la norma aplicable.</p>
+<table class="mat" id="tEstR"><thead><tr><th></th><th>1D</th><th>2D</th><th>3D</th></tr></thead><tbody>
+<tr><td>Estacionamientos por dpto</td><td><input id="e1" type="number" min="0" step="0.1"></td><td><input id="e2" type="number" min="0" step="0.1"></td><td><input id="e3" type="number" min="0" step="0.1"></td></tr>
+</tbody></table>
+<div class="row" id="wVis" style="margin-top:6px"><span>Estacionamientos de visita</span><input id="visitas" type="number" min="0" step="1"><em>% resid.</em></div>
+<div class="row" id="wUC"><span>Tipo de uso comercial</span><select id="usoCom"><option value="100">Local comercial (1 c/ 100 m²)</option><option value="65">Oficinas (1 c/ 65 m²)</option><option value="30">Restaurante (1 c/ 30 m²)</option><option value="">Personalizado</option></select><em></em></div>
+<div class="row" id="wMEst"><span>m² comerciales por estacionamiento</span><input id="mEst" type="number" min="1" step="1"><em>m²</em></div>
+<div class="row"><span>Área por plaza en sótano (incluye circulación)</span><input id="m2Plaza" type="number" min="1" step="0.5"><em>m²</em></div>
+<div class="row"><span>Área de sótano por nivel</span><input id="sotPct" type="number" min="1" max="100" step="1"><em>% lote</em></div>
+</div><div class="rgt"><div class="res" id="rEst"></div></div></div></section>
+
+<details class="blk" id="dE"><summary>Contrastar con proyecto o edificación existente (opcional)</summary><div class="two"><div class="lft">
+<div class="row"><span>Pisos construidos</span><input id="pPisos" type="number" min="0" step="1"><em>pisos</em></div>
+<div class="row"><span>Huella (área ocupada)</span><input id="pHuella" type="number" min="0" step="0.01"><em>m²</em></div>
+<div class="row"><span>Área techada total</span><input id="pAtt" type="number" min="0" step="0.01"><em>m²</em></div>
+<p class="sub">Unidades de vivienda por número de dormitorios</p>
+<div class="row"><span>1 dormitorio</span><input id="v1" type="number" min="0" step="1"><em>und</em></div>
+<div class="row"><span>2 dormitorios</span><input id="v2" type="number" min="0" step="1"><em>und</em></div>
+<div class="row"><span>3 dormitorios</span><input id="v3" type="number" min="0" step="1"><em>und</em></div>
+<div class="row"><span>4 dormitorios</span><input id="v4" type="number" min="0" step="1"><em>und</em></div>
+<div class="row"><span>5 dormitorios</span><input id="v5" type="number" min="0" step="1"><em>und</em></div>
+<div class="row"><span>Uso colectivo: dormitorios</span><input id="colectDorm" type="number" min="0" step="1"><em>und</em></div>
+<div class="row"><span>Estacionamientos provistos</span><input id="pEst" type="number" min="0" step="1"><em>und</em></div>
+</div><div class="rgt" id="rE"></div></div></details>
+
+<details class="blk" id="dCB"><summary>Criterios base aplicables</summary><div class="lft">
+<div class="row"><span>Altura de piso residencial de diseño</span><input id="hRes" type="number" min="2.55" step="0.01"><em>ml</em></div>
+<label class="chk"><input id="a020" type="checkbox"> Aplicar densidad habitacional de la Norma A.020, art. 7</label>
+<table class="mat"><thead><tr><th></th><th>1D</th><th>2D</th><th>3D</th></tr></thead><tbody>
+<tr><td>Densidad de ocupación (hab)</td><td><input id="o1" type="number" min="1" step="1"></td><td><input id="o2" type="number" min="1" step="1"></td><td><input id="o3" type="number" min="1" step="1"></td></tr>
+<tr><td>Área de departamento (m²)</td><td><input id="a1" type="number" min="0" step="0.01"></td><td><input id="a2" type="number" min="0" step="0.01"></td><td><input id="a3" type="number" min="0" step="0.01"></td></tr>
+</tbody></table>
+<div class="row" style="margin-top:6px"><span>Área de circulación en vivienda</span><input id="circ" type="number" min="0" max="100" step="0.1"><em>%</em></div>
+</div></details>
+
+<details class="blk"><summary>Criterios de evaluación (editables)</summary><div class="lft">
+<div class="row"><span>Al límite desde (% del tope)</span><input id="limite" type="number" min="50" max="100" step="1"><em>%</em></div>
+<div class="row"><span>Subutiliza por debajo de (% del tope)</span><input id="sub" type="number" min="0" max="100" step="1"><em>%</em></div>
+<div class="row"><span>m² techados por habitante: mínimo razonable</span><input id="m2bajo" type="number" min="0" step="1"><em>m²</em></div>
+<div class="row"><span>m² techados por habitante: máximo razonable</span><input id="m2alto" type="number" min="0" step="1"><em>m²</em></div>
+<p class="sub">Criterios técnicos de diagnóstico, sin valor legal.</p>
+</div></details>
+
+<details class="blk"><summary>Ficha en texto</summary><div class="lft"><pre id="ficha"></pre></div></details>
+</form>
+<div id="pv" hidden role="dialog" aria-modal="true" aria-label="Vista previa de la ficha"><div class="pvbar"><b>Vista previa · ficha A4 (2 páginas)</b><button type="button" id="bDl">Descargar PDF</button><button type="button" class="ghost" id="bPvX">Cerrar</button><span id="pvMsg"></span></div><div id="pvScroll"><div id="pvBox"><div id="pvWrap" class="fx"></div></div></div></div>
+<footer>Prototipo de diagnóstico. Área edificable = mín(terreno × CE, huella × pisos); habitantes máximos = densidad × terreno / 10 000; índice de consolidación = existente / normativo × 100. Verifica siempre con el certificado de parámetros urbanísticos y edificatorios vigente. Licencia MIT.</footer>
+</div>
+<script src="js/motor.js?v=1.0"></script>
+<script src="js/ficha.js?v=1.0"></script>
+<script src="js/vendor/jspdf-4.2.1.umd.min.js"></script>
+<script src="js/vendor/html2canvas-1.4.1.min.js"></script>
+<script src="js/ui.js?v=1.0"></script>
+</body>
+</html>
