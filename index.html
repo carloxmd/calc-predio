@@ -28,7 +28,7 @@
   <h1 class="mc-title">Del lote a la <em>cabida</em>.</h1>
   <p class="mc-lead">Calcula los parámetros normativos y la cabida residencial de un predio.<br>Celdas azules = datos; panel derecho = resultados. Deja en blanco lo que la norma no establece.</p>
 </section>
-<div class="tools"><button type="button" class="ghost" id="bEj">Cargar ejemplo</button><button type="button" class="ghost" id="bClr">Limpiar</button><button type="button" id="bPdf">Ficha PDF</button><button type="button" class="ghost" id="bCopy">Copiar ficha</button><span id="copyMsg" class="sub" style="align-self:center;margin:0"></span></div>
+<div class="tools"><button type="button" class="ghost" id="bEj">Cargar ejemplo</button><button type="button" class="ghost" id="bClr">Limpiar</button><button type="button" id="bPdf">Ficha PDF</button></div>
 
 <form id="f" autocomplete="off" onsubmit="return false">
 <section class="blk"><h2>Datos del predio y zonificación</h2><div class="two"><div class="lft">
@@ -133,7 +133,6 @@
 <p class="sub">Criterios técnicos de diagnóstico, sin valor legal.</p>
 </div></details>
 
-<details class="blk"><summary>Ficha en texto</summary><div class="lft"><pre id="ficha"></pre></div></details>
 </form>
 <div id="pv" hidden role="dialog" aria-modal="true" aria-label="Vista previa de la ficha"><div class="pvbar"><b>Vista previa · ficha A4 (2 páginas)</b><button type="button" id="bDl">Descargar PDF</button><button type="button" class="ghost" id="bPvX">Cerrar</button><span id="pvMsg"></span></div><div id="pvScroll"><div id="pvBox"><div id="pvWrap" class="fx"></div></div></div></div>
 </main>

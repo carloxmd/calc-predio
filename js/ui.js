@@ -31,7 +31,7 @@ function render(){
   for(const k of [1,2,3,4,5])d.viv[k]=g('v'+k);
   d.limite=pc('limite',95)/100;d.sub=pc('sub',50)/100;d.m2bajo=pc('m2bajo',20);d.m2alto=pc('m2alto',60);
   let r=Motor.calcular(d);
-  if(r.error){$('rA').innerHTML=R('—',esc(r.error),'hl');for(const x of ['rB','rD','rCom','rEst','rE'])$(x).innerHTML='';$('ficha').textContent='';LAST=null;return}
+  if(r.error){$('rA').innerHTML=R('—',esc(r.error),'hl');for(const x of ['rB','rD','rCom','rEst','rE'])$(x).innerHTML='';LAST=null;return}
   let n=r.norma;const AL=n.AL;
   const lib=num('libre');
   // A
@@ -129,18 +129,6 @@ function render(){
 <table class="val"><thead><tr><th>Parámetro</th><th class="n">Norma</th><th class="n">Real</th><th>Estado</th></tr></thead><tbody>${filas.map(x=>`<tr><td>${x.t}</td><td class="n">${x.min?'≥ ':''}${fm(x.norm,x.k)}</td><td class="n">${fm(x.res,x.k)}</td><td><span class="st ${x.e}">${ST[x.e]}</span></td></tr>`).join('')}</tbody></table>
 <p class="sub">Índice de consolidación edificatoria (línea roja = 100 % de la norma)</p><div class="ice">${row('Área techada',r.ice.area)}${row('Altura',r.ice.altura)}${uso==='com'?'':row('Densidad',r.ice.dens)}</div>`;
   }else $('rE').innerHTML='<p class="sub">Ingresa los datos del proyecto o de la edificación existente para ver el semáforo y el índice de consolidación.</p>';
-  // Ficha
-  const USO={res:'Residencial',com:'Comercial',mix:'Mixto'};
-  const L=['FICHA DE PARÁMETROS Y CABIDA DEL PREDIO',`Uso: ${USO[uso]} | Zonificación: ${g('zona')||'—'} | Norma: ${g('ordenanza')||'—'} | Terreno: ${f2(AL)} m²`,
-  `Área libre ${lib??'—'} %${uso!=='res'?` (comercial ${f1(d.libreCom)} %)`:''} | Altura ${n.pisosNorma??'—'} pisos, ${f2(n.Hmax)} ml${n.desn?' (incl. desnivel)':''} | CE ${f2(n.CE)}${n.ceImplicito?' (implícito)':''} | Densidad máx. ${n.Dmax??'—'} hab/ha`,
-  `Edificable máx. ${f2(n.attMax)} m²${uso==='mix'?` (comercial ${f2(n.attC)}, residencial ${f2(n.attR)})`:''}${n.azotea?` | azotea ${f2(n.azotea)} m²`:''} | Hab. máx. ${n.habMax??'—'}`];
-  if(uso!=='res')L.push(`COMERCIO: ${n.Pc} pisos de ${f2(n.hc)} ml, ${f2(n.attC)} m² edificables, ${f2(comC)} m² comercializables`);
-  if(uso!=='com'){L.push(`Ocupación: ${a020?'Norma A.020, art. 7':'tabla base '+[1,2,3].map(k=>occ[k]).join('/')} | Circulación ${f1(circ*100)} % | Cabida ${metodo==='dens'?'por densidad':'por área'}`,
-  'CABIDA',...c.tipos.map(t=>`- ${t.dorm}D: mix ${f0(t.mix*100)} %, ${t.n} dptos (${f2(t.dec)} sin redondeo) de ${f2(t.area)} m², ${t.hab} hab, ${f2(t.m2)} m²`),
-  `Total: ${c.dptos} dptos, ${c.hab} hab, ${f2(c.aprov)} m² comercializables, ${f2(c.total)} m² residenciales edificados, ${f2(c.dens)} hab/ha`)}
-  L.push(`ESTACIONAMIENTOS: ${uso!=='com'?`residentes ${es.res}, visitas ${es.vis}, `:''}${uso!=='res'?`comerciales ${es.com}, `:''}total ${es.total}; sótano ${f2(es.m2Sot)} m²${es.sot!=null?` (${es.sot} niveles)`:''}`);
-  if(hasP){L.push('CONTRASTE CON PROYECTO O EXISTENTE');r.filas.forEach(x=>L.push(`- ${x.t}: norma ${x.min?'≥ ':''}${f2(x.norm)} | real ${f2(x.res)} | ${ST[x.e]}`));L.push(`Consolidación: área ${f0(r.ice.area)} %, altura ${f0(r.ice.altura)} %, densidad ${f0(r.ice.dens)} %`)}
-  $('ficha').textContent=L.join('\n');
   LAST={uso,n,c,es,comC,circ,circC,a020,occ,metodo,u:{limite:d.limite,sub:d.sub},inp:{zona:g('zona'),ordenanza:g('ordenanza'),frente:num('frente'),libre:lib,libreCom:d.libreCom,e:[pc('e1',0),pc('e2',0),pc('e3',0)].map(x=>f0(x)),visitas:pc('visitas',0),mEst:pc('mEst',0),m2Plaza:pc('m2Plaza',25),sotPct:pc('sotPct',100),bono:chk('useB')&&(num('bonoPisos')||num('bonoCE'))?[num('bonoPisos')?`+${f0(num('bonoPisos'))} pisos`:'',num('bonoCE')?`+${f1(num('bonoCE'))} % CE`:'',g('bonoTxt')].filter(Boolean).map(esc).join(' · '):''}};
   if(!$('pv').hidden)showPv();
 }
@@ -254,7 +242,6 @@ $('entrepiso').addEventListener('change',()=>{const e=$('entrepiso'),v=parseFloa
 $('f').addEventListener('input',render);
 $('bEj').onclick=()=>{for(const [k,v] of Object.entries(EJ))$(k).value=v;render()};
 $('bClr').onclick=()=>{document.querySelectorAll('#f input[type=number],#f input[type=text]').forEach(e=>{if(!e.disabled)e.value=''});for(const [k,v] of Object.entries(DEF))if(!$(k).disabled)$(k).value=v;render()};
-$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('ficha').textContent);$('copyMsg').textContent='Ficha copiada.'}catch(e){$('copyMsg').textContent='No se pudo copiar; abre “Ficha en texto”.'}};
 for(const [k,v] of Object.entries(DEF))$(k).value=v;
 for(const [k,v] of Object.entries(EJ))$(k).value=v;
 render();
