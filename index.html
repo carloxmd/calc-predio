@@ -5,13 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>predio · Parámetros y cabida del predio</title>
 <meta name="claude:search" content="Calculadora de parámetros urbanísticos y edificatorios y de cabida residencial de un lote según la normativa peruana, organizada como una memoria de cálculo. Se ingresan área del terreno, área libre, altura, coeficiente, densidad, áreas de departamento, circulación y mezcla de tipologías; la página calcula huella, área edificable, número de departamentos y habitantes, densidad alcanzada y coeficiente utilizado, y contrasta un proyecto o edificación existente con semáforo e índice de consolidación.">
-<link rel="stylesheet" href="css/estilos.css?v=1.0">
+<link rel="stylesheet" href="https://carloxmd.github.io/marca/marca.css?v=1">
+<link rel="stylesheet" href="css/estilos.css?v=1.1">
 </head>
 <body>
-<header class="top"><div class="wrap brand"><i>▥</i>predio. <span class="tag">v1.0</span></div></header>
-<div class="wrap">
-<h1>Parámetros y cabida <em>del predio</em></h1>
-<p class="lead">Memoria de cálculo: celdas azules = datos; panel derecho = resultados; resaltado = valores clave. Deja en blanco lo que la norma no establece.</p>
+<header class="mc-bar">
+  <div class="mc-wrap">
+    <a class="mc-brand" href="./" aria-label="predio., inicio">
+      <span class="mc-logo" aria-hidden="true">▥</span>
+      <span class="mc-name">predio.</span>
+      <span class="mc-ver">v1.0</span>
+    </a>
+    <a class="mc-back" href="https://carloxmd.github.io/">
+      <span aria-hidden="true">←</span>
+      <span class="mc-long">Todas las herramientas</span><span class="mc-short">Inicio</span>
+    </a>
+  </div>
+</header>
+<main class="mc-wrap">
+<section class="mc-hero">
+  <p class="mc-eyebrow">Urbanismo / Parámetros urbanísticos y edificatorios</p>
+  <h1 class="mc-title">Del lote a la <em>cabida</em>.</h1>
+  <p class="mc-lead">Calcula los parámetros normativos y la cabida residencial de un predio.<br>Celdas azules = datos; panel derecho = resultados. Deja en blanco lo que la norma no establece.</p>
+</section>
 <div class="tools"><button type="button" class="ghost" id="bEj">Cargar ejemplo</button><button type="button" class="ghost" id="bClr">Limpiar</button><button type="button" id="bPdf">Ficha PDF</button><button type="button" class="ghost" id="bCopy">Copiar ficha</button><span id="copyMsg" class="sub" style="align-self:center;margin:0"></span></div>
 
 <form id="f" autocomplete="off" onsubmit="return false">
@@ -120,8 +136,19 @@
 <details class="blk"><summary>Ficha en texto</summary><div class="lft"><pre id="ficha"></pre></div></details>
 </form>
 <div id="pv" hidden role="dialog" aria-modal="true" aria-label="Vista previa de la ficha"><div class="pvbar"><b>Vista previa · ficha A4 (2 páginas)</b><button type="button" id="bDl">Descargar PDF</button><button type="button" class="ghost" id="bPvX">Cerrar</button><span id="pvMsg"></span></div><div id="pvScroll"><div id="pvBox"><div id="pvWrap" class="fx"></div></div></div></div>
-<footer>Prototipo de diagnóstico. Área edificable = mín(terreno × CE, huella × pisos); habitantes máximos = densidad × terreno / 10 000; índice de consolidación = existente / normativo × 100. Verifica siempre con el certificado de parámetros urbanísticos y edificatorios vigente. Licencia MIT.</footer>
-</div>
+</main>
+
+<footer class="mc-foot">
+  <div class="mc-wrap">
+    <p class="mc-foot-id"><b>predio.</b> <span>Parámetros y cabida del predio.</span></p>
+    <p>Prototipo de diagnóstico. Área edificable = mín(terreno × CE, huella × pisos); habitantes máximos = densidad × terreno / 10 000; índice de consolidación = existente / normativo × 100. Verifica siempre con el certificado de parámetros urbanísticos y edificatorios vigente. Licencia MIT.</p>
+    <p class="mc-foot-meta">
+      <span>MSc. Arq. Carlos Morales Dávila</span>
+      <a href="https://github.com/carloxmd/calc-predio">Código en GitHub</a>
+      <a href="https://carloxmd.github.io/">Todas las herramientas</a>
+    </p>
+  </div>
+</footer>
 <script src="js/motor.js?v=1.0"></script>
 <script src="js/ficha.js?v=1.0"></script>
 <script src="js/vendor/jspdf-4.2.1.umd.min.js"></script>
