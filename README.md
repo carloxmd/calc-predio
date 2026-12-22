@@ -11,8 +11,9 @@ Herramienta web para calcular y validar los parámetros urbanísticos y edificat
 - **Bonificaciones** de pisos y de CE (opcionales).
 - **Uso comercial y mixto**: comercio en los pisos inferiores con su propia área libre, altura de piso (mínimo 3.00 ml) y circulación; la vivienda ocupa la altura restante y el CE recorta primero la parte residencial.
 - **Cabida residencial** por área comercializable (método principal) o por densidad máxima: dptos por tipo (1D, 2D, 3D) según el mix, con valores sin redondeo, habitantes, densidad alcanzada, CE utilizado y altura aprovechada.
+- **Área vendible y eficiencia**: m² vendibles (área techada de las unidades), áreas comunes, techado con y sin sótanos, ratio vendible / techada con una banda referencial editable (78 % a 88 %, criterio propio), m² construidos por m² vendible, m² vendibles por m² de terreno, barra de reparto y porcentaje de la edificabilidad máxima alcanzada. La circulación y áreas comunes en vivienda es 15 % por defecto.
 - **Ocupación por dpto**: tabla base editable 2 / 3 / 5 hab, o la Norma A.020, art. 7 (2 / 3 / 4 hab y +1 por dormitorio adicional).
-- **Estacionamientos**: residentes (ratios referenciales editables 1 / 2 / 2), visitas (10 %) y comercio (1 cada X m²), redondeados hacia arriba y con el valor sin redondeo; sótanos estimados.
+- **Estacionamientos**: residentes (ratios referenciales editables 1 / 2 / 2), visitas (10 %) y comercio (1 cada X m²), redondeados hacia arriba y con el valor sin redondeo; sótanos estimados a 30 m² por plaza (editable).
 - **Contraste** con un proyecto o edificación existente: semáforo (cumple, al límite, excede, subutiliza) e índice de consolidación en área techada, altura y densidad.
 - **Ficha PDF** A4 de 2 páginas con indicadores, corte esquemático, cabida, estacionamientos y supuestos.
 

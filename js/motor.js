@@ -195,6 +195,15 @@ const Motor = (() => {
     const sotDec = e.areaSot > 0 ? m2Sot / e.areaSot : null;
     return {resDec, res, visDec, vis, comDec, com, total, m2Sot, sotDec, sot: sotDec != null ? Math.ceil(sotDec - 1e-9) : null};
   }
-  return {calcular, cabida, estacionamientos, OCUP, estadoMax, estadoMin};
+  /* Eficiencia de venta: área techada de las unidades / área techada del edificio.
+     e = {vRes, sRes, vCom, sCom, m2Sot, AL, min, max}; min y max en fracción (banda referencial de vivienda) */
+  function eficiencia(e) {
+    const div = (a, b) => b > 0 ? a / b : null;
+    const V = e.vRes + e.vCom, S = e.sRes + e.sCom, St = S + (e.m2Sot || 0);
+    const res = div(e.vRes, e.sRes);
+    const estado = res == null ? null : res < e.min - 1e-9 ? 'baja' : res > e.max + 1e-9 ? 'opt' : 'ok';
+    return {V, S, St, res, com: div(e.vCom, e.sCom), total: div(V, S), conSot: div(V, St), inv: div(St, V), intensidad: div(V, e.AL), estado};
+  }
+  return {calcular, cabida, estacionamientos, eficiencia, OCUP, estadoMax, estadoMin};
 })();
 if (typeof module !== 'undefined') module.exports = Motor;
