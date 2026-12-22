@@ -132,3 +132,16 @@ section.blk,details.blk{overflow:visible}section.blk>h2{border-radius:11px 11px 
 #pvBox{margin:0 auto;overflow:hidden}
 #pvWrap{transform-origin:top left;width:794px}
 #pvWrap .page{box-shadow:0 6px 22px rgba(0,0,0,.28);margin-bottom:16px}
+
+.vbar{position:relative;display:flex;height:40px;margin:8px 0 6px}
+.vbar div{display:grid;place-items:center;font-size:12.5px;overflow:hidden;border-right:1.5px solid var(--card)}
+.vbar s{position:absolute;top:-5px;bottom:-5px;border-left:2px dashed var(--ink);text-decoration:none}
+.vleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted)}
+.vleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.fx .vbar{height:20px;margin:6px 0 4px}.fx .vbar div{font-size:7.5pt;border-right-color:#fff}.fx .vbar s{top:-3px;bottom:-3px;border-left:1.5px dashed #243d35}
+.fx .vleg{font-size:7.5pt;gap:3px 10px}.fx .vleg i{width:9px;height:9px}
+.fx .sub{font-size:7.5pt;margin:4px 0 0}
+.vt{font-size:13.5px;margin:4px 0 0}
+#barUso{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
+.nota{font-size:13px;background:var(--key);border-radius:6px;padding:8px 10px;margin:8px 0}
+.fx .nota{font-size:7.5pt;padding:4px 8px;margin:5px 0 0}

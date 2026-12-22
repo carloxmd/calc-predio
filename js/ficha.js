@@ -9,7 +9,7 @@ const USO={res:'Residencial',com:'Comercial',mix:'Mixto'};
 const USOL={res:'Uso residencial · vivienda multifamiliar',com:'Uso comercial',mix:'Uso mixto · comercio + vivienda'};
 
 function html(L){
-  const {uso,n,c,es,comC,circ,circC,a020,occ,metodo,u,inp}=L,AL=n.AL;
+  const {uso,n,c,es,ef,barra,band,uUso,nota,comC,circ,circC,a020,occ,metodo,u,inp}=L,AL=n.AL;
   const hasRes=uso!=='com',hasCom=uso!=='res';
   const resTot=hasRes?c.total:0,attC=hasCom?n.attC:0;
   const totalEd=resTot+(hasCom?attC:0);
@@ -25,7 +25,7 @@ function html(L){
   const pct=s=>s.r==null?'—':f0(s.r*100);
   const hoy=new Date().toLocaleDateString('es-PE',{day:'2-digit',month:'2-digit',year:'numeric'});
   const ocupTxt=a020?'Norma A.020, art. 7':`Tabla base ${occ[1]}/${occ[2]}/${occ[3]}`;
-  const foot=`<div class="foot"><span>Ficha generada con predio. · v1.0 · ${hoy}</span><span>Diagnóstico referencial: verificar con el certificado de parámetros vigente</span></div>`;
+  const foot=`<div class="foot"><span>Ficha generada con predio. · v1.1 · ${hoy}</span><span>Diagnóstico referencial: verificar con el certificado de parámetros vigente</span></div>`;
 
   // Corte esquemático
   function corte(){
@@ -83,7 +83,7 @@ function html(L){
   if(n.azotea)ta+=`<tr><td>Azotea incluida (${f0(n.azoPct*100)} % de la huella)</td><td class="n">${fx(n.azotea)} m²</td></tr>`;
   if(n.retiroM2)ta+=`<tr><td>Retiro frontal</td><td class="n">${fx(n.retiroM2)} m² (${f1(n.retiroM2/AL*100)} %)</td></tr>`;
   const circTot=(hasRes?c.circM:0)+(hasCom?attC*circC:0);
-  const reparto=bar([['Comercial vendible',hasCom?comC:0,'#c98b3a'],['Residencial vendible',hasRes?c.aprov:0,'#243d35'],['Circulación',circTot,'#9aa8a0'],['Sin aprovechar',Math.max(0,n.attMax-totalEd),'#d8ee82']]);
+  const reparto=bar([['Comercial vendible',hasCom?comC:0,'#c98b3a'],['Residencial vendible',hasRes?c.aprov:0,'#243d35'],['Área común',circTot,'#9aa8a0'],['Sin aprovechar',Math.max(0,n.attMax-totalEd),'#d8ee82']]);
 
   let capCorte=[];
   if(n.Pc)capCorte.push(`${n.Pc} piso${n.Pc>1?'s':''} comercial${n.Pc>1?'es':''} de ${fx(n.hc)} ml`);
@@ -131,7 +131,7 @@ ${foot}</section>`;
 </tbody></table>
 ${T?`<p class="cap">Mezcla de dptos por número</p><div class="bar">${c.tipos.map((t,i)=>`<div style="width:${t.n/T*100}%;background:${col[i]}"></div>`).join('')}</div><div class="leg">${c.tipos.map((t,i)=>`<span><i style="background:${col[i]}"></i>${t.dorm}D: ${t.n} (${f0(t.n/T*100)} %)</span>`).join('')}</div>`:''}
 <table style="margin-top:6px"><tbody>
-<tr><td>m² residenciales comercializables (${f1(circ*100)} % circulación)</td><td class="n">${fx(c.com)}</td></tr>
+<tr><td>m² residenciales comercializables (${f1(circ*100)} % común)</td><td class="n">${fx(c.com)}</td></tr>
 <tr><td>m² aprovechados · sin comercializar</td><td class="n">${fx(c.aprov)} · ${fx(c.sinCom)}</td></tr>
 ${c.hab?`<tr><td>m² residenciales por habitante</td><td class="n">${f1(c.total/c.hab)}</td></tr>`:''}
 ${pDec!=null?`<tr><td>Pisos residenciales alcanzados</td><td class="n">${pAlc} (${fx(pDec)} sin redondeo)</td></tr>`:''}
@@ -166,16 +166,36 @@ ${uso==='mix'&&n.attMax?`<tr><td>Participación en el edificable</td><td class="
     ['Altura de piso'+(hasRes&&hasCom?' residencial / comercial':''),hasRes&&hasCom?`${fx(n.hr)} / ${fx(n.hc)} ml`:`${fx(hasRes?n.hr:n.hc)} ml`],
     ['Coeficiente / densidad',`${fx(n.CE)} / ${n.Dmax!=null?f0(n.Dmax)+' hab/ha':'—'}`],
   ];
-  if(hasRes)sup.push(['Circulación vivienda'+(hasCom?' / comercio':''),`${f1(circ*100)} %${hasCom?` / ${f1(circC*100)} %`:''}`],['Ocupación por dpto',c.tipos.map(t=>`${t.occ} hab - ${t.dorm}D`).join(' / ')+(a020?' (A.020)':'')]);
+  if(hasRes)sup.push(['Circulación y áreas comunes: vivienda'+(hasCom?' / comercio':''),`${f1(circ*100)} %${hasCom?` / ${f1(circC*100)} %`:''}`],['Ocupación por dpto',c.tipos.map(t=>`${t.occ} hab - ${t.dorm}D`).join(' / ')+(a020?' (A.020)':'')]);
   else sup.push(['Circulación comercio',`${f1(circC*100)} %`]);
   if(inp.bono)sup.push(['Bonificación',inp.bono]);
   if(n.retiroM2)sup.push(['Retiro frontal',`${fx(n.retiroM2/(inp.frente||1))} ml`]);
   if(sup.length%2)sup.push(['','']);
   let sr='';for(let i=0;i<sup.length;i+=2)sr+=`<tr><td>${sup[i][0]}</td><td class="n">${sup[i][1]}</td><td>${sup[i+1][0]}</td><td class="n">${sup[i+1][1]}</td></tr>`;
 
+  const pr=x=>x==null?'—':f1(x*100)+' %';
+  const EF={baja:['lim','Baja'],ok:['ok','Esperable'],opt:['lim','Optimista']};
+  const efT=ef.estado?` · <span class="st ${EF[ef.estado][0]}">${EF[ef.estado][1]}</span>`:'';
+  const vf=[
+    ['m² vendibles + comunes',`${fx(ef.V)} + ${fx(ef.S-ef.V)}`],
+    ['m² techados sin sótanos',fx(ef.S)],
+    ['m² de sótanos',fx(es.m2Sot)],
+    ['m² construidos con sótanos',fx(ef.St)],
+    [uso==='com'?'Ratio del comercio':'Ratio vendible / techada'+(uso==='mix'?' de vivienda':''),pr(uso==='com'?ef.com:ef.res)+efT],
+    ['Ratio con sótanos',pr(ef.conSot)],
+    ['m² construidos por m² vendible',fx(ef.inv)],
+    ['m² vendibles por m² de terreno',fx(ef.intensidad)],
+    uso==='mix'?['Ratio comercio / edificio',`${pr(ef.com)} / ${pr(ef.total)}`]:['Banda referencial',uso==='res'?`${f0(band.min)} % a ${f0(band.max)} %`:'—'],
+  ];
+  vf.push(['Edificabilidad máxima alcanzada',uUso==null?'—':f1(uUso*100)+' %']);
+  if(vf.length%2)vf.push(['','']);
+  let vr='';for(let i=0;i<vf.length;i+=2)vr+=`<tr><td>${vf[i][0]}</td><td class="n">${vf[i][1]}</td><td>${vf[i+1][0]}</td><td class="n">${vf[i+1][1]}</td></tr>`;
+  const ven=ef.S>0?`<div class="box"><h2>Área vendible y eficiencia</h2>${barraVen(barra)}<table style="margin-top:4px"><tbody>${vr}</tbody></table>${nota?`<p class="nota">${nota}</p>`:''}</div>`:'';
+
   const p2=`<section class="page">
 <header><h1>${hasRes?'Cabida <em>y estacionamientos</em>':'Uso comercial <em>y estacionamientos</em>'}</h1><div class="meta">Lote de ${fx(AL)} m² · uso ${USO[uso].toLowerCase()}<br>Página 2 de 2</div></header>
 ${g2}
+${ven}
 <div class="box"><h2>Datos y supuestos de cálculo</h2>
 <table><tbody>${sr}</tbody></table>
 <p class="note">Los ratios de estacionamiento, la ocupación por dpto y los umbrales del semáforo (al límite desde ${f0(u.limite*100)} %) son referenciales y editables en la app. El coeficiente se aplica como área techada bruta del edificio completo${uso==='mix'?' (comercio y vivienda)':''}. Esta ficha es un diagnóstico y no reemplaza al certificado de parámetros urbanísticos y edificatorios.</p></div>

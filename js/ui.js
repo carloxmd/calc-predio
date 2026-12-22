@@ -4,8 +4,8 @@ const fx=(x,d=2)=>x==null||!isFinite(x)?'—':x.toLocaleString('es-PE',{minimumF
 const f0=x=>fx(x,0),f1=x=>fx(x,1),f2=x=>fx(x,2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST={ok:'Cumple',lim:'Al límite',exc:'Excede',nc:'No cumple',sub:'Subutiliza',sn:'Sin norma'};
-const DEF={limite:95,sub:50,m2bajo:20,m2alto:60,entrepiso:3,circ:10,o1:2,o2:3,o3:5,azoPct:50,desnivel:1.5,libreCom:20,hCom:4,pisosCom:1,circCom:10,e1:1,e2:2,e3:2,visitas:10,mEst:100,m2Plaza:25,sotPct:100};
-const EJ={zona:'RDM',ordenanza:'Ord. 912 / DA 004',area:600,frente:15,libre:35,pisos:5,entrepiso:3,retiro:5,a1:45,a2:70,a3:100,circ:10,m1:15,m2:35,m3:50};
+const DEF={limite:95,sub:50,m2bajo:20,m2alto:60,entrepiso:3,circ:15,bandMin:78,bandMax:88,o1:2,o2:3,o3:5,azoPct:50,desnivel:1.5,libreCom:20,hCom:4,pisosCom:1,circCom:10,e1:1,e2:2,e3:2,visitas:10,mEst:100,m2Plaza:30,sotPct:100};
+const EJ={zona:'RDM',ordenanza:'Ord. 912 / DA 004',area:600,frente:15,libre:35,pisos:5,entrepiso:3,retiro:5,a1:45,a2:70,a3:100,circ:15,m1:15,m2:35,m3:50};
 let base={1:2,2:3,3:5};
 const R=(v,t,c='')=>`<div class="${c}" style="display:contents"><b>${v}</b><span>${t}</span></div>`;
 const HR='<div class="hr"></div>';
@@ -31,7 +31,7 @@ function render(){
   for(const k of [1,2,3,4,5])d.viv[k]=g('v'+k);
   d.limite=pc('limite',95)/100;d.sub=pc('sub',50)/100;d.m2bajo=pc('m2bajo',20);d.m2alto=pc('m2alto',60);
   let r=Motor.calcular(d);
-  if(r.error){$('rA').innerHTML=R('—',esc(r.error),'hl');for(const x of ['rB','rD','rCom','rEst','rE'])$(x).innerHTML='';LAST=null;return}
+  if(r.error){$('rA').innerHTML=R('—',esc(r.error),'hl');for(const x of ['rB','rD','rCom','rEst','rE','rVen','barVen','barUso'])$(x).innerHTML='';LAST=null;return}
   let n=r.norma;const AL=n.AL;
   const lib=num('libre');
   // A
@@ -82,7 +82,7 @@ function render(){
   for(const t of c.tipos){$('n'+t.dorm).placeholder=t.auto;$('d'+t.dorm).textContent=f2(Math.floor(t.dec*100)/100);$('h'+t.dorm).textContent=f0(t.hab);$('q'+t.dorm).textContent=f2(t.m2)}
   if(uso!=='com'){
     const mixOk=Math.abs(c.mixSum-1)<1e-6;
-    let dd=R(f2(c.com),'m² residenciales comercializables','k hl')+R(f2(c.circM),`m² circulación + vestíbulo (${f1(circ*100)} %)`)+R('',(metodo==='dens'?'Cabida por densidad máxima · ':'Cabida por área · ')+(a020?'ocupación A.020, art. 7':'ocupación tabla base'))+HR;
+    let dd=R(f2(c.com),'m² residenciales comercializables','k hl')+R(f2(c.circM),`m² circulación y áreas comunes (${f1(circ*100)} %)`)+R('',(metodo==='dens'?'Cabida por densidad máxima · ':'Cabida por área · ')+(a020?'ocupación A.020, art. 7':'ocupación tabla base'))+HR;
     if(metodo==='dens'&&n.habMax==null)dd+=R('','<span class="st exc">Ingresa la densidad neta máxima para usar este método</span>');
     dd+=R(`<span class="${mixOk?'ok-bg':'bad-bg'}">${f0(c.mixSum*100)} %</span>`,'<span class="vf">verificador del mix</span>');
     dd+=R(c.dptos,'dptos','k hl')+R(c.hab,'hab en total','k hl');
@@ -109,7 +109,7 @@ function render(){
   }
   // Estacionamientos
   const nDp=uso==='com'?{}:{1:c.tipos[0].n,2:c.tipos[1].n,3:c.tipos[2].n};
-  const es=Motor.estacionamientos({n:nDp,ratio:{1:pc('e1',0),2:pc('e2',0),3:pc('e3',0)},visitas:pc('visitas',0)/100,m2Com:uso==='res'?0:comC,m2PorEst:pc('mEst',0),m2Plaza:pc('m2Plaza',25),areaSot:AL*pc('sotPct',100)/100});
+  const es=Motor.estacionamientos({n:nDp,ratio:{1:pc('e1',0),2:pc('e2',0),3:pc('e3',0)},visitas:pc('visitas',0)/100,m2Com:uso==='res'?0:comC,m2PorEst:pc('mEst',0),m2Plaza:pc('m2Plaza',30),areaSot:AL*pc('sotPct',100)/100});
   let eh='';
   if(uso!=='com'){eh+=R(es.res,`residentes (${f2(es.resDec)} sin redondeo)`);eh+=R(es.vis,`visitas (${f2(es.visDec)} sin redondeo)`)}
   if(uso!=='res')eh+=R(es.com,`comerciales (${f2(es.comDec)} sin redondeo)`);
@@ -117,6 +117,41 @@ function render(){
   eh+=HR+R(f2(es.m2Sot),'m² de sótano estimados');
   if(es.sot!=null)eh+=R(es.sot,`sótanos estimados (${f2(es.sotDec)} sin redondeo)`,'k');
   $('rEst').innerHTML=eh;
+  // Área vendible y eficiencia
+  const ef=Motor.eficiencia({vRes:uso==='com'?0:c.aprov,sRes:uso==='com'?0:c.total,vCom:uso==='res'?0:comC,sCom:uso==='res'?0:n.attC,m2Sot:es.m2Sot,AL,min:pc('bandMin',78)/100,max:pc('bandMax',88)/100});
+  const band={min:pc('bandMin',78),max:pc('bandMax',88)};
+  const pr=x=>x==null?'—':f1(x*100)+' %';
+  const EF={baja:['lim','Baja: hay mucha área común'],ok:['ok','Esperable'],opt:['lim','Optimista: revisa la circulación']};
+  const main=uso==='com'?ef.com:ef.res;
+  // 1) áreas
+  let va=R(f2(ef.V),'m² vendibles','k')+R(f2(ef.S-ef.V),'m² de circulación y áreas comunes')+R(f2(ef.S),'m² techados sin sótanos (vendibles + comunes)');
+  va+=R(f2(es.m2Sot),`m² de sótanos (${es.total} estacionamientos × ${f1(pc('m2Plaza',30)).replace(/[.,]0$/,'')} m²)`)+R(f2(ef.St),'m² construidos con sótanos (techados + sótanos)')+HR;
+  // 2) ratios e indicadores
+  va+=R(pr(main),(uso==='com'?'ratio vendible / techada del comercio':'ratio vendible / techada'+(uso==='mix'?' de la vivienda':''))+(ef.estado?` · <span class="st ${EF[ef.estado][0]}">${EF[ef.estado][1]}</span>`:''),'k');
+  if(uso==='mix')va+=R(pr(ef.com),'ratio del comercio')+R(pr(ef.total),'ratio del edificio completo');
+  va+=R(pr(ef.conSot),'ratio con sótanos');
+  va+=R(f2(ef.inv),'m² construidos (con sótanos) por m² vendible')+R(f2(ef.intensidad),'m² vendibles por m² de terreno');
+  const sinUso=uso==='com'?0:c.sinCom;
+  if(sinUso>0.005){
+    const menor=Math.min(...c.tipos.filter(t=>t.mix>0&&t.area>0).map(t=>t.area));
+    va+=HR+R(f2(sinUso),'m² que la norma permite techar y la cabida no usa'+(sinUso<menor?' (no alcanzan para otro dpto)':''));
+  }
+  $('rVen').innerHTML=va;
+  const parts=[];
+  if(uso!=='com')for(const t of c.tipos)parts.push([t.dorm+'D',t.m2,['#9db8dc','#4f7dba','#2a5c9e'][t.dorm-1],t.dorm===1?'#1f1f1f':'#fff']);
+  if(uso!=='res')parts.push(['Comercio',comC,'#c98b3a','#1f1f1f']);
+  parts.push(['Común',(uso==='com'?0:c.circM)+(uso==='res'?0:n.attC-comC),'#c9c9c6','#1f1f1f']);
+  const barra={parts:parts.filter(p=>p[1]>0.005),band:uso==='res'?band:null};
+  $('barVen').innerHTML=ef.S>0?barraVen(barra):'';
+  // Edificabilidad alcanzada con los m² techados sin sótanos
+  const libre=Math.max(0,n.attMax-ef.S),uUso=n.attMax>0?ef.S/n.attMax:null;
+  const barUso={parts:[['Vendibles',ef.V,'#2a5c9e','#fff'],['Comunes',ef.S-ef.V,'#c9c9c6','#1f1f1f'],['Sin usar',libre,'#d8ee82','#1f1f1f']].filter(p=>p[1]>0.005),band:null};
+  let nota='';
+  if(uso!=='com'&&c.sinCom>0.005){
+    const menor=Math.min(...c.tipos.filter(t=>t.mix>0&&t.area>0).map(t=>t.area));
+    nota=`Los ${f2(c.sinCom)} m² sin usar ${c.sinCom<menor?'':'podrían dar para otro dpto o '}podrían destinarse a un área común o amenidad, si el diseño permite ubicarlos. Al ser área techada, el ratio vendible / techada${uso==='mix'?' de la vivienda':''} bajaría de ${f1(ef.res*100)} % a ${f1(c.aprov/(c.total+c.sinCom)*100)} %.`;
+  }
+  $('barUso').innerHTML=ef.S>0&&n.attMax>0?`<p class="vt">Edificabilidad máxima alcanzada: <b>${f1(uUso*100)} %</b> (${f2(ef.S)} de ${f2(n.attMax)} m²)${uUso>1+1e-9?' · <span class="st exc">Excede</span>':''}</p>${barraVen(barUso)}${nota?`<p class="nota">${nota}</p>`:''}`:'';
   // recalcular validación con el requerimiento de estacionamientos
   d.estReq=es.total;r=Motor.calcular(d);n=r.norma;
   // Contraste
@@ -129,8 +164,14 @@ function render(){
 <table class="val"><thead><tr><th>Parámetro</th><th class="n">Norma</th><th class="n">Real</th><th>Estado</th></tr></thead><tbody>${filas.map(x=>`<tr><td>${x.t}</td><td class="n">${x.min?'≥ ':''}${fm(x.norm,x.k)}</td><td class="n">${fm(x.res,x.k)}</td><td><span class="st ${x.e}">${ST[x.e]}</span></td></tr>`).join('')}</tbody></table>
 <p class="sub">Índice de consolidación edificatoria (línea roja = 100 % de la norma)</p><div class="ice">${row('Área techada',r.ice.area)}${row('Altura',r.ice.altura)}${uso==='com'?'':row('Densidad',r.ice.dens)}</div>`;
   }else $('rE').innerHTML='<p class="sub">Ingresa los datos del proyecto o de la edificación existente para ver el semáforo y el índice de consolidación.</p>';
-  LAST={uso,n,c,es,comC,circ,circC,a020,occ,metodo,u:{limite:d.limite,sub:d.sub},inp:{zona:g('zona'),ordenanza:g('ordenanza'),frente:num('frente'),libre:lib,libreCom:d.libreCom,e:[pc('e1',0),pc('e2',0),pc('e3',0)].map(x=>f0(x)),visitas:pc('visitas',0),mEst:pc('mEst',0),m2Plaza:pc('m2Plaza',25),sotPct:pc('sotPct',100),bono:chk('useB')&&(num('bonoPisos')||num('bonoCE'))?[num('bonoPisos')?`+${f0(num('bonoPisos'))} pisos`:'',num('bonoCE')?`+${f1(num('bonoCE'))} % CE`:'',g('bonoTxt')].filter(Boolean).map(esc).join(' · '):''}};
+  LAST={uso,n,c,es,ef,barra,band,uUso,nota,comC,circ,circC,a020,occ,metodo,u:{limite:d.limite,sub:d.sub},inp:{zona:g('zona'),ordenanza:g('ordenanza'),frente:num('frente'),libre:lib,libreCom:d.libreCom,e:[pc('e1',0),pc('e2',0),pc('e3',0)].map(x=>f0(x)),visitas:pc('visitas',0),mEst:pc('mEst',0),m2Plaza:pc('m2Plaza',30),sotPct:pc('sotPct',100),bono:chk('useB')&&(num('bonoPisos')||num('bonoCE'))?[num('bonoPisos')?`+${f0(num('bonoPisos'))} pisos`:'',num('bonoCE')?`+${f1(num('bonoCE'))} % CE`:'',g('bonoTxt')].filter(Boolean).map(esc).join(' · '):''}};
   if(!$('pv').hidden)showPv();
+}
+// Barra al 100 % del área techada sin sótanos
+function barraVen({parts,band}){
+  const T=parts.reduce((a,p)=>a+p[1],0);if(!T)return '';
+  const marks=band?[band.min,band.max].map(v=>`<s style="left:${v}%"></s>`).join(''):'';
+  return `<div class="vbar" role="img" aria-label="Reparto del área techada sin sótanos: ${parts.map(p=>`${p[0]} ${f0(p[1]/T*100)} %`).join(', ')}">${parts.map(p=>`<div style="width:${p[1]/T*100}%;background:${p[2]};color:${p[3]}" title="${p[0]}: ${f2(p[1])} m²">${p[1]/T>=.07?f0(p[1]/T*100)+' %':''}</div>`).join('')}${marks}</div><div class="vleg">${parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} ${f0(p[1])} m²</span>`).join('')}</div>${band?`<p class="sub">Líneas punteadas: banda referencial de ${f0(band.min)} % a ${f0(band.max)} % vendible (criterio propio, no es norma).</p>`:''}`;
 }
 // Ficha PDF
 let LAST=null;
@@ -212,7 +253,9 @@ colectDorm:'Dormitorios en vivienda de uso colectivo; cada uno cuenta 1 persona 
 a020:'Usa el Cuadro N° 02 del art. 7 de la Norma A.020: 2, 3 y 4 hab para 1, 2 y 3 dormitorios, y 1 persona más por cada dormitorio adicional. Sin marcar, se usa la tabla base editable.',
 o1:'Habitantes que se asignan a cada vivienda de este tipo para calcular población y densidad.',
 a1:'Área comercializable de cada departamento de este tipo (sin circulación común).',
-circ:'Porcentaje del área edificable destinado a escaleras, pasillos, ascensor y vestíbulo, que no se vende.',
+circ:'Porcentaje del área edificable destinado a escaleras, pasillos, ascensor, vestíbulo, cuartos técnicos y áreas comunes techadas, que no se vende. En multifamiliares de Lima revisados resulta entre 12 % y 19 %.',
+bandMin:'Por debajo de este ratio vendible / techada (sin sótanos) la eficiencia de vivienda se marca como baja. Referencia propia, no es norma.',
+bandMax:'Por encima de este ratio la eficiencia de vivienda se marca como optimista. Referencia propia, no es norma.',
 limite:'Desde qué porcentaje del tope normativo un parámetro se marca como “al límite”.',
 sub:'Por debajo de qué porcentaje del tope normativo un parámetro se marca como “subutiliza”.',
 m2bajo:'Si el área edificada por habitante cae por debajo de este valor, se emite una alerta de habitabilidad.',
